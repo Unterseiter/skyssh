@@ -1,0 +1,19 @@
+services:
+  backend:
+    build: ./backend
+    container_name: skyssh-backend
+    environment:
+      - DB_PATH=/app/data/weather.db
+      - USER_AGENT=SkySSH/1.0 wwwandromedix@yandex.ru
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: skyssh-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped

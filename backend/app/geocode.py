@@ -7,7 +7,7 @@ import httpx
 from .db import get_conn
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
-USER_AGENT = os.getenv("METNO_USER_AGENT", "SkySSH/1.0 wwwandromedix@yandex.ru")
+USER_AGENT = os.getenv("USER_AGENT", "SkySSH/1.0 wwwandromedix@yandex.ru")
 CACHE_TTL = 7 * 24 * 3600
 
 

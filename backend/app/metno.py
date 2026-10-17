@@ -1,11 +1,12 @@
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
+import os
 
 import httpx
 
 METNO_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
-USER_AGENT = "SkySSH/1.0 wwwandromedix@yandex.ru"
+USER_AGENT = os.getenv("USER_AGENT", "SkySSH/1.0 wwwandromedix@yandex.ru")
 TIMEZONE = ZoneInfo("Europe/Moscow")
 
 
