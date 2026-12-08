@@ -1,0 +1,2 @@
+# Ежедневный бэкап в 03:17 (Europe/Moscow), лог — в stdout контейнера (docker logs skyssh-backup)
+17 3 * * * /backup/backup.sh >> /proc/1/fd/1 2>&1

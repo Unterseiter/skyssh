@@ -17,3 +17,73 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+
+  # --- WordPress (отдельный PHP + MySQL стек) ---
+  wordpress-db:
+    image: mariadb:11
+    container_name: skyssh-wordpress-db
+    environment:
+      MYSQL_DATABASE: ${WORDPRESS_DB_NAME:-wordpress}
+      MYSQL_USER: ${WORDPRESS_DB_USER:-wordpress}
+      MYSQL_PASSWORD: ${WORDPRESS_DB_PASSWORD:-wordpress}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    volumes:
+      - wordpress_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    container_name: skyssh-wordpress
+    ports:
+      - "2280:80"
+    environment:
+      WORDPRESS_DB_HOST: wordpress-db
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME:-wordpress}
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER:-wordpress}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:-wordpress}
+    volumes:
+      - wordpress_data:/var/www/html
+    depends_on:
+      wordpress-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # --- Веб-панель управления БД (MySQL/MariaDB + SQLite) ---
+  adminer:
+    image: adminer:latest
+    container_name: skyssh-adminer
+    ports:
+      - "6767:8080"
+    volumes:
+      - ./data:/data
+    depends_on:
+      - wordpress-db
+    restart: unless-stopped
+
+  # --- Автоматические бэкапы: БД WordPress -> Яндекс.Диск, SQLite + конфиги -> Dropbox ---
+  backup:
+    build: ./backups
+    container_name: skyssh-backup
+    environment:
+      WORDPRESS_DB_HOST: wordpress-db
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME:-wordpress}
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER:-wordpress}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:-wordpress}
+      YANDEX_TOKEN: ${YANDEX_TOKEN:-}
+      DROPBOX_TOKEN: ${DROPBOX_TOKEN:-}
+    volumes:
+      - ./data:/data:ro
+      - .:/configs:ro
+    depends_on:
+      - backend
+      - wordpress-db
+    restart: unless-stopped
+
+volumes:
+  wordpress_db:
+  wordpress_data:
